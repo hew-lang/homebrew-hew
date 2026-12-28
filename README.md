@@ -4,21 +4,23 @@ Homebrew tap for the [Hew](https://hew.sh) programming language.
 
 ## Installation
 
-Choose one release channel.
-
-Current releases, including release candidates:
-
 ```sh
 brew install hew-lang/hew/hew
 ```
 
-Final releases only:
+This installs the newest final release. To try release candidates as well:
 
 ```sh
-brew install hew-lang/hew/hew-stable
+brew uninstall hew
+brew install hew-lang/hew/hew-next
 ```
 
-The former `hew@stable` spelling remains an alias for `hew-stable`.
+`hew-next` moves to each candidate and each final release, so it is never older
+than `hew`. Only one of the two can be installed at a time. To go back, uninstall
+`hew-next` and install `hew`.
+
+`hew-stable` and its former spelling `hew@stable` keep working, with the same
+releases as `hew`.
 
 Supported platforms are Linux x86_64/aarch64 and macOS on Apple silicon.
 
