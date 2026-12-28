@@ -1,12 +1,12 @@
-# Tracks the newest release, including release candidates.
-# Use hew@stable for the newest final release only.
+# The newest final release. Use hew-next for release candidates too.
 class Hew < Formula
   desc "Statically-typed, actor-oriented programming language"
   homepage "https://hew.sh"
   version "0.15.0-rc1"
   license any_of: ["MIT", "Apache-2.0"]
 
-  conflicts_with "hew-stable", because: "both install a `hew` binary"
+  conflicts_with "hew-lang/hew/hew-next", because: "both install a `hew` binary"
+  conflicts_with "hew-lang/hew/hew-stable", because: "both install a `hew` binary"
 
   on_macos do
     depends_on arch: :arm64

@@ -1,9 +1,8 @@
 # Updates the Homebrew formula when a new Hew release is published.
 #
 # Triggered by workflow_dispatch from hew's release workflow, or manually.
-# Downloads release tarballs, computes SHA256 checksums, and updates
-# Formula/hew.rb for every tag (rc included). Formula/hew-stable.rb is
-# updated too, but only for a final release (a version with no "-").
+# A candidate updates Formula/hew-next.rb. A final release (a version with no
+# "-") also updates Formula/hew.rb and Formula/hew-stable.rb.
 
 name: Update Formula
 run-name: Update Hew ${{ inputs.version }}
@@ -28,71 +27,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download release tarballs and compute checksums
+      - name: Download the release archives
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
         run: |
-          for target in darwin-aarch64 linux-x86_64 linux-aarch64; do
-            echo "Downloading hew-v${VERSION}-${target}.tar.gz..."
-            gh release download "v${VERSION}" \
-              --repo hew-lang/hew \
-              --pattern "hew-v${VERSION}-${target}.tar.gz" \
-              || echo "::warning::${target} tarball not available"
-          done
+          gh release download "v${VERSION}" --repo hew-lang/hew --dir archives \
+            --pattern "hew-v${VERSION}-darwin-aarch64.tar.gz" \
+            --pattern "hew-v${VERSION}-linux-x86_64.tar.gz" \
+            --pattern "hew-v${VERSION}-linux-aarch64.tar.gz"
 
-          # Compute checksums (fall back to placeholder if tarball missing)
-          for target in darwin-aarch64 linux-x86_64 linux-aarch64; do
-            varname="SHA_$(echo "${target}" | tr '[:lower:]-' '[:upper:]_')"
-            file="hew-v${VERSION}-${target}.tar.gz"
-            if [ -f "${file}" ]; then
-              hash=$(sha256sum "${file}" | awk '{print $1}')
-            else
-              hash="__SHA256_$(echo "${target}" | tr '[:lower:]-' '[:upper:]_')__"
-            fi
-            echo "${varname}=${hash}" >> "$GITHUB_ENV"
-          done
-
-      - name: Update formula
+      - name: Update the formulae
         env:
           VERSION: ${{ inputs.version }}
-        run: |
-          update_formula() {
-            file="$1"
-            sed -i "s/version \".*\"/version \"${VERSION}\"/" "${file}"
-            sed -i "/darwin-aarch64/,/sha256/{s/sha256 \".*\"/sha256 \"${SHA_DARWIN_AARCH64}\"/}" "${file}"
-            sed -i "/linux-x86_64/,/sha256/{s/sha256 \".*\"/sha256 \"${SHA_LINUX_X86_64}\"/}" "${file}"
-            sed -i "/linux-aarch64/,/sha256/{s/sha256 \".*\"/sha256 \"${SHA_LINUX_AARCH64}\"/}" "${file}"
-          }
-
-          # Formula/hew.rb tracks the newest release, rc included.
-          update_formula Formula/hew.rb
-          echo "Updated Formula/hew.rb:"
-          head -30 Formula/hew.rb
-
-          # Formula/hew-stable.rb tracks final releases only.
-          case "${VERSION}" in
-            *-*) echo "Skipping Formula/hew-stable.rb: ${VERSION} is a pre-release" ;;
-            *)
-              update_formula "Formula/hew-stable.rb"
-              echo "Updated Formula/hew-stable.rb:"
-              head -30 "Formula/hew-stable.rb"
-              ;;
-          esac
-
-      - name: Verify all placeholders substituted
-        run: |
-          for file in Formula/hew.rb "Formula/hew-stable.rb"; do
-            if grep -E '__SHA256_[A-Z0-9_]+__' "${file}"; then
-              echo "::error ::unsubstituted SHA256 placeholder found in ${file} — refusing to commit broken formula"
-              exit 1
-            fi
-          done
+        run: .github/scripts/update-formula.sh "${VERSION}" "$PWD/archives"
 
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add Formula/hew.rb "Formula/hew-stable.rb"
+          git add Formula
           git diff --cached --quiet || git commit -m "Update hew to v${{ inputs.version }}"
           git push

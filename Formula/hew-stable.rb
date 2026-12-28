@@ -1,11 +1,12 @@
-# Tracks the newest final release; use hew for release candidates too.
+# The same releases as hew, for installs made when hew followed candidates.
 class HewStable < Formula
-  desc "Statically-typed, actor-oriented programming language (stable channel)"
+  desc "Statically-typed, actor-oriented programming language"
   homepage "https://hew.sh"
   version "0.14.0"
   license any_of: ["MIT", "Apache-2.0"]
 
-  conflicts_with "hew", because: "both install a `hew` binary"
+  conflicts_with "hew-lang/hew/hew", because: "both install a `hew` binary"
+  conflicts_with "hew-lang/hew/hew-next", because: "both install a `hew` binary"
 
   on_macos do
     depends_on arch: :arm64
@@ -55,5 +56,10 @@ class HewStable < Formula
       output
     assert_match "5",
       output
+
+    # The prompt keeps values between lines only with hew-live-host beside hew.
+    if version >= "0.15.0"
+      assert_match "21", pipe_output("#{bin}/hew eval", "let x = 20\nx + 1\n", 0)
+    end
   end
 end
