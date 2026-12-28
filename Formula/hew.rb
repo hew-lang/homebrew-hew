@@ -25,7 +25,7 @@ class Hew < Formula
   end
 
   def install
-    bin.install "bin/hew"
+    bin.install Dir["bin/*"]
     lib.install Dir["lib/*"]
     include.install Dir["include/*"] if File.directory?("include")
     (share/"hew").install Dir["share/hew/*"] if File.directory?("share/hew")
@@ -36,16 +36,6 @@ class Hew < Formula
     bash_completion.install "completions/hew.bash" => "hew"
     zsh_completion.install "completions/hew.zsh" => "_hew"
     fish_completion.install "completions/hew.fish"
-  end
-
-  def caveats
-    <<~EOS
-      The Hew standard library is installed to:
-        #{HOMEBREW_PREFIX}/share/hew/std/
-
-      To use the standard library, set:
-        export HEW_STD="#{HOMEBREW_PREFIX}/share/hew/std"
-    EOS
   end
 
   test do
@@ -61,11 +51,13 @@ class Hew < Formula
           println(math.clamp(10, 0, 5).expect("clamp bounds are valid"));
       }
     HEW
-    ENV["HEW_STD"] = (share/"hew/std").to_s
     output = shell_output("#{bin}/hew run #{testpath}/hello.hew")
     assert_match "hello from homebrew",
       output
     assert_match "5",
       output
+
+    # The prompt keeps values between lines only with hew-live-host beside hew.
+    assert_match "21", pipe_output("#{bin}/hew eval", "let x = 20\nx + 1\n", 0)
   end
 end
