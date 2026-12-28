@@ -24,7 +24,7 @@ class HewStable < Formula
   end
 
   def install
-    bin.install "bin/hew"
+    bin.install Dir["bin/*"]
     lib.install Dir["lib/*"]
     include.install Dir["include/*"] if File.directory?("include")
     (share/"hew").install Dir["share/hew/*"] if File.directory?("share/hew")
@@ -35,16 +35,6 @@ class HewStable < Formula
     bash_completion.install "completions/hew.bash" => "hew"
     zsh_completion.install "completions/hew.zsh" => "_hew"
     fish_completion.install "completions/hew.fish"
-  end
-
-  def caveats
-    <<~EOS
-      The Hew standard library is installed to:
-        #{HOMEBREW_PREFIX}/share/hew/std/
-
-      To use the standard library, set:
-        export HEW_STD="#{HOMEBREW_PREFIX}/share/hew/std"
-    EOS
   end
 
   test do
@@ -60,7 +50,6 @@ class HewStable < Formula
           println(math.clamp(10, 0, 5).expect("clamp bounds are valid"));
       }
     HEW
-    ENV["HEW_STD"] = (share/"hew/std").to_s
     output = shell_output("#{bin}/hew run #{testpath}/hello.hew")
     assert_match "hello from homebrew",
       output
