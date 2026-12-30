@@ -19,6 +19,13 @@ brew install hew-lang/hew/hew-next
 than `hew`. Only one of the two can be installed at a time. To go back, uninstall
 `hew-next` and install `hew`.
 
+If Homebrew answers `Refusing to load formula ... from untrusted tap`, for example
+to `brew info`, trust the tap once:
+
+```sh
+brew trust hew-lang/hew
+```
+
 `hew-stable` and its former spelling `hew@stable` keep working, with the same
 releases as `hew`.
 
