@@ -2,7 +2,7 @@
 class HewNext < Formula
   desc "Statically-typed, actor-oriented programming language (release candidates)"
   homepage "https://hew.sh"
-  version "0.15.0-rc2"
+  version "0.15.0-rc3"
   license any_of: ["MIT", "Apache-2.0"]
 
   conflicts_with "hew-lang/hew/hew", because: "both install a `hew` binary"
@@ -11,16 +11,16 @@ class HewNext < Formula
   on_macos do
     depends_on arch: :arm64
     url "https://github.com/hew-lang/hew/releases/download/v#{version}/hew-v#{version}-darwin-aarch64.tar.gz"
-    sha256 "d8a16219b898882ef05ec2be102aaa330df7d2657443847980df476462c83ceb"
+    sha256 "760db8b35a583d4bbebf97f3955d8983296736eccda8fc057a59d3b323cf9a27"
   end
 
   on_linux do
     if Hardware::CPU.intel?
       url "https://github.com/hew-lang/hew/releases/download/v#{version}/hew-v#{version}-linux-x86_64.tar.gz"
-      sha256 "9b5aa88d4d3eb51a24c0cd3ee9980a5f7c4caf4835bca6460cf8e8871eb276f8"
+      sha256 "c3be697ac6abf5da756f391ca59e5fe4027d00eff3e8e492c341d1b8e3dbc193"
     else
       url "https://github.com/hew-lang/hew/releases/download/v#{version}/hew-v#{version}-linux-aarch64.tar.gz"
-      sha256 "b65fa066f5da42368de2889243a20df57a36b6199feaa496e669bfebc5228685"
+      sha256 "509550dd0a48fef502124bc78f5e20e717919c1224f8ebb0d65d3cb121ebdb90"
     end
   end
 
